@@ -1,3 +1,10 @@
+EXTERN tique, segundo, minuto, hora, flag_update
+GLOBAL ClockINT
+
+eoi EQU 20h
+
+segment data
+segment code
 ClockINT: ; Interruption handler fornecido no código do ClassRoom
         PUSH    AX
         PUSH    DS
@@ -28,17 +35,3 @@ FimClock:
 	    POP		DS							; Reestablece os registradores salvos na pilha na linha 46
 	    POP		AX
 	    IRET								; Retorna da interrupção
-
-segment data
-        clock_offset_dos    DW 0
-        clock_cs_dos        DW 0
-        key_offset_dos      DW 0
-        key_cs_dos          DW 0
-
-        tique           DB 0
-        segundo         DB 0
-        minuto          DB 0
-        hora            DB 0
-        hora_modificada DB 0
-        flag_update     DB 0
-        horario         DB 0,0,':',0,0,':',0,0,' ',' ',' ',13,'$',' '

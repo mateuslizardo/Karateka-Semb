@@ -1,7 +1,20 @@
+EXTERN p_i, tecla
+GLOBAL keyINT
+
+kb_data EQU 60h
+kb_ctl  EQU 61h
+pictrl  EQU 20h
+eoi     EQU 20h
+
+segment data
+segment code
 keyINT:
         PUSH    AX					; Salva contexto na pilha
         PUSH    BX
         PUSH    DS
+
+        MOV     AX,data
+        MOV     DS,AX
 
         IN      AL, kb_data				; Le a porta 60h, que é onde está o byte do Make/Break da tecla. Esse valor é fornecido pelo chip "8255 PPI"
         INC     WORD [p_i]				; Incrementa p_i para indicar no loop principal que uma tecla foi acionada!
@@ -22,19 +35,3 @@ keyINT:
         POP     BX
         POP     AX
         IRET
-
-segment data
-; Todos os mapeamentos de letra abaixo são feitos para interrupção de hardware com a tabela scancode set 1 para make (a mesma da época que o 8086 foi projetado)
-        letra_u         EQU 16h
-        letra_j         EQU 24h
-        letra_i         EQU 17h
-        letra_k         EQU 25h
-        letra_v         EQU 2Fh
-        letra_d         EQU 20h
-
-        tecla_u         DB 0
-        tecla           RESB 8
-        p_i             DW 0
-        p_t             DW 0
-        teclasc         DB 0,0,13,10,'$'
-        lida            DB 0

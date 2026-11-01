@@ -1,3 +1,7 @@
+EXTERN cor, deltAX, deltay
+GLOBAL circle
+
+segment code
 ;-----------------------------------------------------------------------------
 ;função cursor
 ; Parametros:
@@ -509,31 +513,4 @@ fim_line:
 		POP		BP
 		RET		8
 ;*******************************************************************
-segment data
-
-cor		db		branco_intenso
-							; I R G B COR
-pRETo			equ		0	; 0 0 0 0 pRETo
-azul			equ		1	; 0 0 0 1 azul
-verde			equ		2	; 0 0 1 0 verde
-cyan			equ		3	; 0 0 1 1 cyan
-vermelho		equ		4	; 0 1 0 0 vermelho
-magenta			equ		5	; 0 1 0 1 magenta
-marrom			equ		6	; 0 1 1 0 marrom
-branco			equ		7	; 0 1 1 1 branco
-cinza			equ		8	; 1 0 0 0 cinza
-azul_claro		equ		9	; 1 0 0 1 azul claro
-verde_claro		equ		10	; 1 0 1 0 verde claro
-cyan_claro		equ		11	; 1 0 1 1 cyan claro
-rosa			equ		12	; 1 1 0 0 rosa
-magenta_claro	equ		13	; 1 1 0 1 magenta claro
-amarelo			equ		14	; 1 1 1 0 amarelo
-branco_intenso	equ		15	; 1 1 1 1 branco INTenso
-
-modo_anterior	db		0
-linha   		dw  	0
-coluna  		dw  	0
-deltAX			dw		0
-deltay			dw		0	
-mens    		db  	'Funcao Grafica'
 ;*************************************************************************
