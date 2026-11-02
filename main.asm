@@ -2,7 +2,7 @@ EXTERN init, menu
 GLOBAL ..start
 GLOBAL cor
 GLOBAL clock_offset_dos, clock_cs_dos, key_offset_dos, key_cs_dos
-GLOBAL modo_anterior, tecla, p_i, deltAX, deltay
+GLOBAL modo_anterior, tecla, p_i, p_t, cor_jog1, cor_jog2, deltAX, deltay
 GLOBAL tique, segundo, minuto, hora, flag_update
 
 segment code
@@ -81,6 +81,9 @@ segment data
         hora_modificada DB 0
         flag_update     DB 0
         horario         DB 0,0,':',0,0,':',0,0,' ',' ',' ',13,'$',' '
+
+        cor_jog1        DB 0
+        cor_jog2        DB 0
 
 segment stack stack
         RESB 256
