@@ -1,5 +1,5 @@
 EXTERN cor, deltAX, deltay
-GLOBAL circle
+GLOBAL circle, full_circle, line, plot_xy, cursor, caracter
 
 segment code
 ;-----------------------------------------------------------------------------

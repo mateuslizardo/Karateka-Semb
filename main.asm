@@ -1,4 +1,4 @@
-EXTERN init, menu
+EXTERN init, menu, engine
 GLOBAL ..start
 GLOBAL cor
 GLOBAL clock_offset_dos, clock_cs_dos, key_offset_dos, key_cs_dos
@@ -15,6 +15,7 @@ segment code
 
     CALL init
     CALL menu
+    CALL engine
 
     MOV AH, 4Ch
     INT 21h
