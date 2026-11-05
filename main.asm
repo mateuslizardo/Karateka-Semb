@@ -4,6 +4,9 @@ GLOBAL cor
 GLOBAL clock_offset_dos, clock_cs_dos, key_offset_dos, key_cs_dos
 GLOBAL modo_anterior, tecla, p_i, p_t, cor_jog1, cor_jog2, deltAX, deltay
 GLOBAL tique, segundo, minuto, hora, flag_update
+GLOBAL jog1_x, jog1_y, jog2_x, jog2_y
+GLOBAL jog1_estado, jog2_estado, jog1_direcao, jog2_direcao
+GLOBAL jog1_vida, jog2_vida
 
 segment code
 ..start:
@@ -85,6 +88,34 @@ segment data
 
         cor_jog1        DB 0
         cor_jog2        DB 0
+
+        ; --- Contrato de Estado (Fisica <-> Graficos) ---
+        ; Constantes de estado dos lutadores
+        ESTADO_PARADO   EQU 0   ; Parado / repouso
+        ESTADO_ANDANDO  EQU 1   ; Em movimento / andando
+        ESTADO_SOCO     EQU 2   ; Desferindo soco
+        ESTADO_CHUTE    EQU 3   ; Desferindo chute
+        ESTADO_DEFESA   EQU 4   ; Em posicao de guarda / defesa
+        ESTADO_ATINGIDO EQU 5   ; Atingido / sofrendo dano
+        ESTADO_CAIDO    EQU 6   ; Caido no chao / nocauteado
+
+        ; Constantes de direcao (para onde o lutador esta olhando)
+        DIR_DIREITA     EQU 0   ; Olhando para a direita
+        DIR_ESQUERDA    EQU 1   ; Olhando para a esquerda
+
+        ; Variaveis do Jogador 1 (Karateka)
+        jog1_x          DW 150
+        jog1_y          DW 100
+        jog1_estado     DB ESTADO_PARADO
+        jog1_direcao    DB DIR_DIREITA
+        jog1_vida       DB 100
+
+        ; Variaveis do Jogador 2 (Inimigo)
+        jog2_x          DW 490
+        jog2_y          DW 100
+        jog2_estado     DB ESTADO_PARADO
+        jog2_direcao    DB DIR_ESQUERDA
+        jog2_vida       DB 100
 
 segment stack stack
         RESB 256
