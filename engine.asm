@@ -61,3 +61,6 @@ engine:
         POPF
         POP     BP
         RET
+
+; beyond intelligence
+print_player_1:
