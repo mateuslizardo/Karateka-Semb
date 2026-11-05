@@ -1,9 +1,12 @@
 EXTERN init, menu, engine
+EXTERN restore_system
+
 GLOBAL ..start
 GLOBAL cor
 GLOBAL clock_offset_dos, clock_cs_dos, key_offset_dos, key_cs_dos
 GLOBAL modo_anterior, tecla, p_i, p_t, cor_jog1, cor_jog2, deltAX, deltay
 GLOBAL tique, segundo, minuto, hora, flag_update
+GLOBAL flag_tick, hud_sujo, ultimo_golpe, teclas_down
 GLOBAL jog1_x, jog1_y, jog2_x, jog2_y
 GLOBAL jog1_estado, jog2_estado, jog1_direcao, jog2_direcao
 GLOBAL jog1_vida, jog2_vida
@@ -21,6 +24,7 @@ segment code
     CALL init
     CALL menu
     CALL engine
+    CALL restore_system
 
     MOV AH, 4Ch
     INT 21h
@@ -85,11 +89,17 @@ segment data
         minuto          DB 0
         hora            DB 0
         hora_modificada DB 0
-        flag_update     DB 0
+        flag_update     DB 0            ; INT 8: 1 a cada segundo
+        flag_tick       DB 0            ; INT 8: 1 a cada tick (60 Hz) = passo do jogo
+        hud_sujo        DB 0            ; 1 = HUD precisa ser redesenhado
+        ultimo_golpe    DB 0            ; 0=ninguem, 1/2 = quem acertou o ultimo golpe (desempate)
+        teclas_down     TIMES 128 DB 0  ; estado das teclas (1 = pressionada), indexado pelo scancode
         horario         DB 0,0,':',0,0,':',0,0,' ',' ',' ',13,'$',' '
 
-        cor_jog1        DB 0
-        cor_jog2        DB 0
+        ; Cores iniciais validas e diferentes (o menu so aceita ENTER com cores
+        ; diferentes e nao pretas)
+        cor_jog1        DB 4
+        cor_jog2        DB 9
 
         ; --- Contrato de Estado (Fisica <-> Graficos) ---
         ; Constantes Gerais do Jogo (ProjetoASM_2026_2.pdf)
@@ -128,6 +138,7 @@ segment data
         tempo_segundos      DB 0
 
         ; --- Variaveis do Jogador 1 (Karateka) ---
+        ; ATENCAO: a ordem dos campos x,y,estado,direcao,vida e usada por players.asm
         jog1_x              DW 150
         jog1_y              DW 100
         jog1_estado         DB ESTADO_PARADO

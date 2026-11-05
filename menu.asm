@@ -34,6 +34,9 @@ nome_branco_intenso DB 'branco_intenso'
 titulo_jogador1    DB 'JOGADOR 1 - W/S'
 titulo_jogador2    DB 'JOGADOR 2 - SETAS'
 instrucoes         DB 'W/S: jogador 1   SETAS: jogador 2   ENTER: confirmar'
+aviso              DB 'CORES IGUAIS OU PRETO: ESCOLHA CORES DIFERENTES E VISIVEIS'
+aviso_len          EQU $-aviso
+aviso_limpo        TIMES aviso_len DB ' '
 
 segment code
 menu:
@@ -44,7 +47,7 @@ verifica_tecla:
         CLI
         MOV     AX,[p_i]
         CMP     AX,[p_t]
-        JE      nenhuma_tecla
+        JE NEAR nenhuma_tecla
         INC     WORD [p_t]
         AND     WORD [p_t],7
         MOV     BX,[p_t]
@@ -53,42 +56,64 @@ verifica_tecla:
         POPF
 
         CMP     AL,80h
-        JAE     verifica_tecla
+        JAE NEAR verifica_tecla
         CMP     AL,letra_w
-        JNE     verifica_s
+        JNE NEAR verifica_s
         CMP     BYTE [cor_jog1],0
-        JE      verifica_tecla
+        JE NEAR verifica_tecla
         DEC     BYTE [cor_jog1]
         JMP     atualiza_menu
 
 verifica_s:
         CMP     AL,letra_s
-        JNE     verifica_cima
+        JNE NEAR verifica_cima
         CMP     BYTE [cor_jog1],15
-        JE      verifica_tecla
+        JE NEAR verifica_tecla
         INC     BYTE [cor_jog1]
         JMP     atualiza_menu
 
 verifica_cima:
         CMP     AL,seta_cima
-        JNE     verifica_baixo
+        JNE NEAR verifica_baixo
         CMP     BYTE [cor_jog2],0
-        JE      verifica_tecla
+        JE NEAR verifica_tecla
         DEC     BYTE [cor_jog2]
         JMP     atualiza_menu
 
 verifica_baixo:
         CMP     AL,seta_baixo
-        JNE     verifica_enter
+        JNE NEAR verifica_enter
         CMP     BYTE [cor_jog2],15
-        JE      verifica_tecla
+        JE NEAR verifica_tecla
         INC     BYTE [cor_jog2]
         JMP     atualiza_menu
 
 verifica_enter:
         CMP     AL,tecla_enter
-        JNE     verifica_tecla
+        JNE NEAR verifica_tecla
+        ; ENTER so e aceito com cores diferentes e nenhuma preta
+        MOV     AL,[cor_jog1]
+        MOV     AH,[cor_jog2]
+        CMP     AL,0
+        JE NEAR cores_invalidas
+        CMP     AH,0
+        JE NEAR cores_invalidas
+        CMP     AL,AH
+        JE NEAR cores_invalidas
+        CLI
+        MOV     AX,[p_i]
+        MOV     [p_t],AX
+        STI
         RET
+
+cores_invalidas:
+        MOV     SI,aviso
+        MOV     CX,aviso_len
+        MOV     DH,27
+        MOV     DL,1
+        MOV     BL,12
+        CALL    escreve_texto
+        JMP     verifica_tecla
 
 atualiza_menu:
         CALL    desenha_menu
@@ -136,6 +161,14 @@ desenha_menu:
         MOV     BL,15
         CALL    escreve_texto
 
+        ; apaga o aviso de cores invalidas (se estiver na tela)
+        MOV     SI,aviso_limpo
+        MOV     CX,aviso_len
+        MOV     DH,27
+        MOV     DL,1
+        MOV     BL,15
+        CALL    escreve_texto
+
         POP     BP
         POP     DI
         POP     SI
@@ -179,7 +212,7 @@ proxima_opcao:
 
         MOV     AL,' '
         CMP     SI,BP
-        JNE     desenha_marcador
+        JNE NEAR desenha_marcador
         MOV     AL,'>'
 desenha_marcador:
         MOV     BL,15
@@ -207,7 +240,7 @@ desenha_marcador:
 
         INC     SI
         CMP     SI,16
-        JB      proxima_opcao
+        JB NEAR proxima_opcao
 
         POP     BP
         POP     DI

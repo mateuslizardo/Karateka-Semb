@@ -1,4 +1,4 @@
-EXTERN p_i, tecla
+EXTERN p_i, tecla, teclas_down
 GLOBAL keyINT
 
 kb_data EQU 60h
@@ -16,11 +16,27 @@ keyINT:
         MOV     AX,data
         MOV     DS,AX
 
-        IN      AL, kb_data				; Le a porta 60h, que é onde está o byte do Make/Break da tecla. Esse valor é fornecido pelo chip "8255 PPI"
-        INC     WORD [p_i]				; Incrementa p_i para indicar no loop principal que uma tecla foi acionada!
-        AND     WORD [p_i],7			
-        MOV     BX,[p_i]				; Carrega p_i em BX
-        MOV     [BX+tecla],al			        ; Transfere o valor Make/Break da tecla armacenado em AL "linha 84" para o segmento de dados com offset DX, na variável "tecla"
+        IN      AL, kb_data
+        CMP     AL,0E0h
+        JE      teclado_ack
+        PUSH    AX
+        INC     WORD [p_i]
+        AND     WORD [p_i],7
+        MOV     BX,[p_i]
+        MOV     [BX+tecla],AL
+        POP     AX
+        TEST    AL,80h
+        JNZ     tecla_solta
+        MOV     AH,0
+        MOV     BX,AX
+        MOV     BYTE [BX+teclas_down],1
+        JMP     teclado_ack
+tecla_solta:
+        AND     AL,7Fh
+        MOV     AH,0
+        MOV     BX,AX
+        MOV     BYTE [BX+teclas_down],0
+teclado_ack:
 
         IN      AL, kb_ctl				; Le porta 61h, pois o bit mais significativo "bit 7" 
         OR      AL, 80h					; Faz operação lógica OR com o bit mais significativo do registrador AL (1XXXXXXX) -> Valor lido da porta 61h 
