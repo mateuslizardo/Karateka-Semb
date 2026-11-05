@@ -7,6 +7,8 @@ GLOBAL tique, segundo, minuto, hora, flag_update
 GLOBAL jog1_x, jog1_y, jog2_x, jog2_y
 GLOBAL jog1_estado, jog2_estado, jog1_direcao, jog2_direcao
 GLOBAL jog1_vida, jog2_vida
+GLOBAL estado_jogo, round_atual, rounds_jog1, rounds_jog2, vencedor_partida
+GLOBAL tempo_minutos, tempo_segundos
 
 segment code
 ..start:
@@ -90,32 +92,54 @@ segment data
         cor_jog2        DB 0
 
         ; --- Contrato de Estado (Fisica <-> Graficos) ---
+        ; Constantes Gerais do Jogo (ProjetoASM_2026_2.pdf)
+        ENERGIA_INICIAL     EQU 10  ; 10 unidades de energia por round (PDF pag. 1)
+        TEMPO_ROUND_MIN_INI EQU 3   ; Duracao maxima de 3 minutos por round (PDF pag. 1)
+        ROUNDS_PARA_VENCER  EQU 2   ; Melhor de 3 rounds (PDF pag. 1)
+
+        ; Telas / Estados gerais do jogo
+        TELA_MENU           EQU 0
+        TELA_LUTA           EQU 1
+        TELA_PAUSA          EQU 2   ; Tecla P (PDF pag. 3, Req. 7)
+        TELA_CONFIRMA_SAIDA EQU 3   ; Tecla Q -> Y/N (PDF pag. 2, Req. 6)
+        TELA_GAMEOVER       EQU 4   ; Fim de partida (PDF pag. 2, Req. 5)
+
         ; Constantes de estado dos lutadores
-        ESTADO_PARADO   EQU 0   ; Parado / repouso
-        ESTADO_ANDANDO  EQU 1   ; Em movimento / andando
-        ESTADO_SOCO     EQU 2   ; Desferindo soco
-        ESTADO_CHUTE    EQU 3   ; Desferindo chute
-        ESTADO_DEFESA   EQU 4   ; Em posicao de guarda / defesa
-        ESTADO_ATINGIDO EQU 5   ; Atingido / sofrendo dano
-        ESTADO_CAIDO    EQU 6   ; Caido no chao / nocauteado
+        ESTADO_PARADO       EQU 0   ; Parado / repouso
+        ESTADO_ANDANDO      EQU 1   ; Em movimento / andando
+        ESTADO_SOCO         EQU 2   ; Desferindo soco (T / M)
+        ESTADO_CHUTE        EQU 3   ; Desferindo chute (R / N)
+        ESTADO_PULANDO      EQU 4   ; Pulo / mecanismo de defesa (W / Seta cima)
+        ESTADO_ABAIXADO     EQU 5   ; Abaixado / mecanismo de defesa (S / Seta baixo)
+        ESTADO_ATINGIDO     EQU 6   ; Atingido / sofrendo dano
+        ESTADO_CAIDO        EQU 7   ; Caido no chao / nocauteado
 
         ; Constantes de direcao (para onde o lutador esta olhando)
-        DIR_DIREITA     EQU 0   ; Olhando para a direita
-        DIR_ESQUERDA    EQU 1   ; Olhando para a esquerda
+        DIR_DIREITA         EQU 0   ; Olhando para a direita
+        DIR_ESQUERDA        EQU 1   ; Olhando para a esquerda
 
-        ; Variaveis do Jogador 1 (Karateka)
-        jog1_x          DW 150
-        jog1_y          DW 100
-        jog1_estado     DB ESTADO_PARADO
-        jog1_direcao    DB DIR_DIREITA
-        jog1_vida       DB 100
+        ; --- Variaveis do Fluxo da Partida ---
+        estado_jogo         DB TELA_LUTA
+        round_atual         DB 1
+        rounds_jog1         DB 0
+        rounds_jog2         DB 0
+        vencedor_partida    DB 0    ; 0=nenhum, 1=jog1, 2=jog2, 3=empate
+        tempo_minutos       DB TEMPO_ROUND_MIN_INI
+        tempo_segundos      DB 0
 
-        ; Variaveis do Jogador 2 (Inimigo)
-        jog2_x          DW 490
-        jog2_y          DW 100
-        jog2_estado     DB ESTADO_PARADO
-        jog2_direcao    DB DIR_ESQUERDA
-        jog2_vida       DB 100
+        ; --- Variaveis do Jogador 1 (Karateka) ---
+        jog1_x              DW 150
+        jog1_y              DW 100
+        jog1_estado         DB ESTADO_PARADO
+        jog1_direcao        DB DIR_DIREITA
+        jog1_vida           DB ENERGIA_INICIAL
+
+        ; --- Variaveis do Jogador 2 (Inimigo) ---
+        jog2_x              DW 490
+        jog2_y              DW 100
+        jog2_estado         DB ESTADO_PARADO
+        jog2_direcao        DB DIR_ESQUERDA
+        jog2_vida           DB ENERGIA_INICIAL
 
 segment stack stack
         RESB 256
