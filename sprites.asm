@@ -37,7 +37,8 @@ segment code
 apagar_sprites_mod:
         CMP     BYTE [tem_anterior],0
         JE      fim_apagar
-        MOV     BYTE [cor],0
+        MOV     BYTE [cor],6            ; cor do chao: apagar em preto deixaria
+                                        ; rastros pretos sobre o fundo marrom
         MOV     AX,[old1_x]
         MOV     BX,[old1_y]
         MOV     DL,[old1_est]

@@ -782,6 +782,41 @@ desenhar_frame:
         RET
 
 desenhar_arena:
+        ; ---- fundo: preenchimento por janela (INT 10h AH=06h) ----
+        ; Uma chamada da BIOS por regiao, em vez de centenas de 'line'.
+        ; Granularidade de celula: 8x16 px, linhas de texto 0..29.
+        ; Ceu  = linhas 4..14  (y 240..415), azul escuro (1)
+        MOV     AX,0600h
+        MOV     BH,1
+        MOV     CX,0400h                ; CH=linha 4,  CL=coluna 0
+        MOV     DX,0E4Fh                ; DH=linha 14, DL=coluna 79
+        INT     10h
+        ; Chao = linhas 15..28 (y 16..239), marrom. A emenda das duas
+        ; janelas (y=239) e o proprio horizonte: o plano do chao sobe
+        ; ate la, e as montanhas ficam plantadas nele.
+        MOV     AX,0600h
+        MOV     BH,6
+        MOV     CX,0F00h
+        MOV     DX,1C4Fh
+        INT     10h
+        ; sulcos no chao: profundidade em perspectiva
+        MOV     BYTE [cor],8
+        PUSH    WORD 0
+        PUSH    WORD 84
+        PUSH    WORD 639
+        PUSH    WORD 84
+        CALL    line
+        PUSH    WORD 0
+        PUSH    WORD 60
+        PUSH    WORD 639
+        PUSH    WORD 60
+        CALL    line
+        PUSH    WORD 0
+        PUSH    WORD 32
+        PUSH    WORD 639
+        PUSH    WORD 32
+        CALL    line
+        ; ---- borda da arena ----
         MOV     BYTE [cor],15
         PUSH    WORD 20
         PUSH    WORD 100
@@ -808,7 +843,7 @@ desenhar_arena:
         RET
 
 ;-----------------------------------------------------------------
-; desenhar_montanha - fundo distante da arena (horizonte em y=230)
+; desenhar_montanha - fundo distante da arena (horizonte em y=239)
 ; Chamada apenas por desenhar_arena (1x por round), nunca por
 ; desenhar_frame: nada aqui e redesenhado a cada quadro.
 ; O horizonte em y=230 fica acima do topo do boneco no apice do
@@ -817,14 +852,7 @@ desenhar_arena:
 ; Altera [cor]; quem chama restaura a cor da borda.
 ;-----------------------------------------------------------------
 desenhar_montanha:
-        ; linha do horizonte
-        MOV     BYTE [cor],8            ; cinza escuro
-        PUSH    WORD 21
-        PUSH    WORD 230
-        PUSH    WORD 619
-        PUSH    WORD 230
-        CALL    line
-
+        ; o horizonte agora e a emenda ceu/chao em y=239
         ; montanha da esquerda: (60,230) -> pico (170,370) -> (280,230)
         MOV     BYTE [cor],7            ; cinza claro
         PUSH    WORD 60
@@ -892,7 +920,7 @@ desenhar_montanha:
         ; sol
         MOV     BYTE [cor],14
         PUSH    WORD 320
-        PUSH    WORD 412
+        PUSH    WORD 390
         PUSH    WORD 16
         CALL    full_circle
         RET
