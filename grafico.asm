@@ -1,3 +1,27 @@
+; grafico.asm - Biblioteca grafica (codigo-base fornecido na disciplina)
+; Primitivas de desenho para o modo de video 12h (640x480, 16 cores), todas
+; construidas sobre o servico 0Ch da INT 10h (escrever um pixel).
+;
+;   plot_xy     - acende um pixel.      PUSH x; PUSH y; CALL plot_xy
+;   line        - segmento de reta.     PUSH x1; PUSH y1; PUSH x2; PUSH y2
+;   circle      - circunferencia.       PUSH xc; PUSH yc; PUSH r
+;   full_circle - circulo preenchido.   PUSH xc; PUSH yc; PUSH r
+;   cursor      - posiciona o cursor de texto (DH = linha, DL = coluna)
+;   caracter    - escreve um caractere (AL) na posicao do cursor
+;
+; CONVENCOES IMPORTANTES para quem chama (engine.asm e sprites.asm):
+;   1) A cor NAO vai na pilha: escreva antes na variavel global "cor".
+;   2) Os parametros vao na pilha e cada rotina os RETIRA sozinha (RET 4,
+;      RET 6, RET 8). Quem chama NAO deve desempilhar depois do CALL.
+;   3) O eixo y cresce PARA CIMA: plot_xy converte com 479-y. Assim y=0 e a
+;      base da tela, e nao o topo, como na memoria de video.
+;   4) Todas preservam os registradores e os flags.
+;
+; circle e full_circle usam o algoritmo de Bresenham para circunferencias,
+; desenhando um octante e espelhando os outros sete; line usa interpolacao
+; linear com arredondamento, escolhendo iterar em x ou em y conforme qual
+; dos dois deltas e maior (para nao deixar falhas na reta).
+
 EXTERN cor, deltAX, deltay
 GLOBAL circle, full_circle, line, plot_xy, cursor, caracter
 
@@ -353,7 +377,6 @@ fim_full_circle:
 	POPf
 	POP		BP
 	RET		6
-;-----------------------------------------------------------------------------
 ;função line
 ; Parametros:
 ;	PUSH x1; PUSH y1; PUSH x2; PUSH y2; CALL line;  (x<639, y<479)
