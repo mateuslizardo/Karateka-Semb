@@ -128,6 +128,49 @@ altura_ok:
         MOV     BX,DI
         ADD     BX,CX                   ; BX = y do topo do corpo
 
+        ; sombra: linha curta no chao, fixa em y=99, acompanha so o x.
+        ; Fica aqui de proposito: apagar_sprites_mod chama esta mesma
+        ; rotina com a cor do chao, entao a sombra e apagada junto com
+        ; o resto da pose, sem estado extra. Como o y e fixo e jog_y
+        ; sobe ate 160, a sombra permanece plantada durante o pulo.
+        ; x do lutador e limitado a 25..615, logo x+-8 nunca estoura.
+        MOV     AL,[cor]
+        PUSH    AX                      ; guarda a cor do corpo
+        CMP     AL,6                    ; 6 = cor do chao: passe de apagar
+        JE      sombra_cor_ok           ; (nao escurecer, senao nao apaga)
+        MOV     BYTE [cor],0            ; preto: cinza 8 sobre o marrom 6,
+                                        ; com 1 px, fica invisivel
+sombra_cor_ok:
+        MOV     AX,SI
+        SUB     AX,10
+        PUSH    AX
+        PUSH    WORD 97
+        MOV     AX,SI
+        ADD     AX,10
+        PUSH    AX
+        PUSH    WORD 97
+        CALL    line
+        MOV     AX,SI
+        SUB     AX,10
+        PUSH    AX
+        PUSH    WORD 98
+        MOV     AX,SI
+        ADD     AX,10
+        PUSH    AX
+        PUSH    WORD 98
+        CALL    line
+        MOV     AX,SI
+        SUB     AX,10
+        PUSH    AX
+        PUSH    WORD 99
+        MOV     AX,SI
+        ADD     AX,10
+        PUSH    AX
+        PUSH    WORD 99
+        CALL    line
+        POP     AX
+        MOV     [cor],AL                ; restaura a cor do corpo
+
         ; corpo: (x,base) -> (x,topo)
         PUSH    SI
         PUSH    DI
