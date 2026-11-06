@@ -803,6 +803,98 @@ desenhar_arena:
         PUSH    WORD 620
         PUSH    WORD 440
         CALL    line
+        CALL    desenhar_montanha
+        MOV     BYTE [cor],15
+        RET
+
+;-----------------------------------------------------------------
+; desenhar_montanha - fundo distante da arena (horizonte em y=230)
+; Chamada apenas por desenhar_arena (1x por round), nunca por
+; desenhar_frame: nada aqui e redesenhado a cada quadro.
+; O horizonte em y=230 fica acima do topo do boneco no apice do
+; pulo (jog_y=160 + 40 corpo + 8 + r=7 da cabeca = 215), por isso
+; apagar_sprites_mod nunca apaga parte da montanha.
+; Altera [cor]; quem chama restaura a cor da borda.
+;-----------------------------------------------------------------
+desenhar_montanha:
+        ; linha do horizonte
+        MOV     BYTE [cor],8            ; cinza escuro
+        PUSH    WORD 21
+        PUSH    WORD 230
+        PUSH    WORD 619
+        PUSH    WORD 230
+        CALL    line
+
+        ; montanha da esquerda: (60,230) -> pico (170,370) -> (280,230)
+        MOV     BYTE [cor],7            ; cinza claro
+        PUSH    WORD 60
+        PUSH    WORD 230
+        PUSH    WORD 170
+        PUSH    WORD 370
+        CALL    line
+        PUSH    WORD 170
+        PUSH    WORD 370
+        PUSH    WORD 280
+        PUSH    WORD 230
+        CALL    line
+        ; crista interna (sombreado barato)
+        MOV     BYTE [cor],8
+        PUSH    WORD 170
+        PUSH    WORD 370
+        PUSH    WORD 210
+        PUSH    WORD 230
+        CALL    line
+        MOV     BYTE [cor],15           ; neve no cume
+        PUSH    WORD 146
+        PUSH    WORD 340
+        PUSH    WORD 194
+        PUSH    WORD 340
+        CALL    line
+
+        ; montanha menor ao centro: (240,230) -> (330,330) -> (420,230)
+        MOV     BYTE [cor],8
+        PUSH    WORD 240
+        PUSH    WORD 230
+        PUSH    WORD 330
+        PUSH    WORD 330
+        CALL    line
+        PUSH    WORD 330
+        PUSH    WORD 330
+        PUSH    WORD 420
+        PUSH    WORD 230
+        CALL    line
+
+        ; montanha da direita: (390,230) -> pico (500,375) -> (610,230)
+        MOV     BYTE [cor],7
+        PUSH    WORD 390
+        PUSH    WORD 230
+        PUSH    WORD 500
+        PUSH    WORD 375
+        CALL    line
+        PUSH    WORD 500
+        PUSH    WORD 375
+        PUSH    WORD 610
+        PUSH    WORD 230
+        CALL    line
+        MOV     BYTE [cor],8
+        PUSH    WORD 500
+        PUSH    WORD 375
+        PUSH    WORD 455
+        PUSH    WORD 230
+        CALL    line
+        MOV     BYTE [cor],15           ; neve no cume
+        PUSH    WORD 477
+        PUSH    WORD 345
+        PUSH    WORD 523
+        PUSH    WORD 345
+        CALL    line
+
+        ; sol
+        MOV     BYTE [cor],14
+        PUSH    WORD 320
+        PUSH    WORD 412
+        PUSH    WORD 16
+        CALL    full_circle
         RET
 
 desenhar_hud:
