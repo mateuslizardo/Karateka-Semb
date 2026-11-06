@@ -30,10 +30,8 @@ old2_dir        DB 0
 
 segment code
 
-;---------------------------------------------------------------
 ; Apaga (desenha em preto) a pose anterior dos dois lutadores.
 ; Deve ser chamada ANTES de desenhar arena/HUD/sprites do frame.
-;---------------------------------------------------------------
 apagar_sprites_mod:
         CMP     BYTE [tem_anterior],0
         JE      fim_apagar
@@ -52,10 +50,8 @@ apagar_sprites_mod:
 fim_apagar:
         RET
 
-;---------------------------------------------------------------
 ; Desenha os dois lutadores na cor escolhida no menu
 ; e memoriza a pose para ser apagada no proximo frame.
-;---------------------------------------------------------------
 desenhar_sprites_mod:
         MOV     AL,[cor_jog1]
         CMP     BYTE [j1_hit_mod],0
@@ -102,13 +98,11 @@ sprite_j2_cor:
         MOV     BYTE [tem_anterior],1
         RET
 
-;---------------------------------------------------------------
 ; desenhar_boneco
 ;   AX = x, BX = y (base, no chao), DL = estado, DH = direcao
 ; Usa a cor atual em [cor]. Preserva todos os registradores.
 ; ATENCAO: cada PUSH tem um POP correspondente; "line" (RET 8)
 ; e "circle" (RET 6) removem sozinhos os seus argumentos.
-;---------------------------------------------------------------
 desenhar_boneco:
         PUSH    AX
         PUSH    BX

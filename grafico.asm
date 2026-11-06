@@ -2,7 +2,6 @@ EXTERN cor, deltAX, deltay
 GLOBAL circle, full_circle, line, plot_xy, cursor, caracter
 
 segment code
-;-----------------------------------------------------------------------------
 ;função cursor
 ; Parametros:
 ; 	DH = linha (0-29) e  DL = coluna  (0-79)
@@ -27,7 +26,6 @@ cursor:
 		POP		AX
 		POPf
 		RET
-;-----------------------------------------------------------------------------
 ;função caracter escrito na posição do cursor
 ; Parametros:
 ; 	AL = caracter a ser escrito

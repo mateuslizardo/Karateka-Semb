@@ -837,7 +837,6 @@ desenhar_arena:
         MOV     BYTE [cor],15
         RET
 
-;-----------------------------------------------------------------
 ; desenhar_montanha - fundo distante da arena (horizonte em y=239)
 ; Chamada apenas por desenhar_arena (1x por round), nunca por
 ; desenhar_frame: nada aqui e redesenhado a cada quadro.
@@ -845,7 +844,6 @@ desenhar_arena:
 ; pulo (jog_y=160 + 40 corpo + 8 + r=7 da cabeca = 215), por isso
 ; apagar_sprites_mod nunca apaga parte da montanha.
 ; Altera [cor]; quem chama restaura a cor da borda.
-;-----------------------------------------------------------------
 desenhar_montanha:
         ; o horizonte agora e a emenda ceu/chao em y=239
         ; montanha da esquerda: (60,230) -> pico (170,370) -> (280,230)

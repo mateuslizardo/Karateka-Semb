@@ -144,17 +144,17 @@ atacar_jogador1:
         JE NEAR frente1_direita
         MOV CX,BX
         SUB CX,AX
-        CMP CX,20
+        CMP CX,1
         JB NEAR fim_ataque1
-        CMP CX,75
+        CMP CX,35
         JA NEAR fim_ataque1
         JMP verifica_y1
 frente1_direita:
         MOV CX,AX
         SUB CX,BX
-        CMP CX,20
+        CMP CX,1
         JB NEAR fim_ataque1
-        CMP CX,75
+        CMP CX, 35
         JA NEAR fim_ataque1
 verifica_y1:
         MOV AX,[jog2_y]
@@ -213,17 +213,17 @@ atacar_jogador2:
         JE NEAR frente2_direita
         MOV CX,BX
         SUB CX,AX
-        CMP CX,20
+        CMP CX,1
         JB NEAR fim_ataque2
-        CMP CX,75
+        CMP CX,35
         JA NEAR fim_ataque2
         JMP verifica_y2
 frente2_direita:
         MOV CX,AX
         SUB CX,BX
-        CMP CX,20
+        CMP CX,1
         JB NEAR fim_ataque2
-        CMP CX,75
+        CMP CX,35
         JA NEAR fim_ataque2
 verifica_y2:
         MOV AX,[jog1_y]
