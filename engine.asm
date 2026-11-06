@@ -244,9 +244,8 @@ loop_gameover:
         CALL ler_teclas
         JMP loop_principal
 
-;---------------------------------------------------------------
-; Teclado da INT 9 (buffer circular compartilhado)
-;---------------------------------------------------------------
+; Teclado da INT 9
+
 atualizar_teclas_pressionadas:
         CMP BYTE [j1_timer],0
         JNE NEAR movimento_jogador1
@@ -571,9 +570,7 @@ tecla_n:
 tec_ret:
         RET
 
-;---------------------------------------------------------------
-; Animacao, pulo e temporizador
-;---------------------------------------------------------------
+; // Animacao, pulo e temporizador
 atualizar_animacoes:
         CMP     BYTE [j1_timer],0
         JE NEAR anim_j1_timer
@@ -773,9 +770,7 @@ reset_round:
         MOV     BYTE [j2_pulo],0
         RET
 
-;---------------------------------------------------------------
 ; Interface grafica (640x480)
-;---------------------------------------------------------------
 desenhar_frame:
         CALL    apagar_sprites_mod
         CALL    desenhar_sprites_mod
