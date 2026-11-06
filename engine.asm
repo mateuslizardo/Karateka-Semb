@@ -261,7 +261,7 @@ tecla_s_jogador1_solta:
         MOV BYTE [jog1_estado],ESTADO_PARADO
 movimento_jogador1:
         CMP BYTE [j1_timer],0
-        JNE NEAR fim_teclas_pressionadas
+        JNE NEAR teclas_jogador2
         CMP BYTE [teclas_down+1Eh],1
         JNE NEAR verifica_direita_jogador1
         SUB WORD [jog1_x],3
